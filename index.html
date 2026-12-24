@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Тренажёр речи онлайн: читай правило вслух, а сайт проверит, что расслышал микрофон. Формулы сокращённого умножения по алгебре и правила по геометрии, щадящая проверка ошибок и разбор после попытки.">
+<meta name="theme-color" content="#0b1120">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Тренажёр речи — говори и проверяй">
+<meta property="og:description" content="Читай правило вслух — сайт проверит, что расслышал микрофон. Алгебра и геометрия, разбор ошибок.">
+<title>Тренажёр речи — говори и проверяй</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎤</text></svg>">
+<script>
+  try {
+    var savedTheme = localStorage.getItem('rechi_theme');
+    if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme;
+  } catch (e) {}
+</script>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    color: #1e293b;
+    background:
+      radial-gradient(1100px 520px at 8% -12%, #e0e7ff 0%, transparent 60%),
+      radial-gradient(900px 460px at 100% 0%, #ccfbf1 0%, transparent 55%),
+      #f5f7fb;
+    min-height: 100vh;
+  }
+
+  /* Шуточная реклама */
+  .ad {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 16px;
+    background: linear-gradient(90deg, #fef3c7, #fde68a);
+    border-bottom: 2px dashed #f59e0b;
+    color: #78350f;
+    font-size: 14.5px; line-height: 1.35;
+  }
+  .ad-label {
+    flex: none; font-size: 10.5px; font-weight: 800; letter-spacing: .07em;
+    text-transform: uppercase; background: #f59e0b; color: #fff;
+    padding: 3px 7px; border-radius: 5px;
+  }
+  .ad-text { flex: 1; cursor: pointer; }
+  .ad-close {
+    flex: none; border: none; background: #ffffff88; border-radius: 8px;
+    padding: 4px 10px; cursor: pointer; font: inherit; font-weight: 700; color: #78350f;
+  }
+  .ad-close:hover { background: #fff; }
+
+  .wrap { max-width: 900px; margin: 0 auto; padding: 26px 18px 44px; }
+
+  .hero { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 18px; }
+  .hero-text { flex: 1 1 220px; min-width: 0; }
+  .hero-badge {
+    width: 56px; height: 56px; flex: none; border-radius: 18px;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    display: grid; place-items: center; font-size: 28px;
+    box-shadow: 0 10px 22px #4f46e540;
+  }
+  .theme-btn {
+    flex: none; align-self: flex-start; margin-left: auto;
+    border: 1px solid #cbd5e1; background: #fff; color: #334155;
+    border-radius: 999px; padding: 8px 13px; cursor: pointer;
+    font: inherit; font-size: 13.5px; font-weight: 650; line-height: 1.2;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .theme-btn:hover { background: #f8fafc; border-color: #a5b4fc; color: #3730a3; }
+  .hero h1 { margin: 0; font-size: 30px; letter-spacing: -.02em; line-height: 1.1; }
+  .sub { margin: 5px 0 0; color: #64748b; font-size: 15px; line-height: 1.4; }
+
+  .card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 20px 22px;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .05);
+    transition: box-shadow .2s, border-color .2s;
+  }
+  .card.recording { border-color: #a5b4fc; box-shadow: 0 0 0 3px #6366f125, 0 10px 30px rgba(15, 23, 42, .06); }
+  .card h2 { margin: 0; font-size: 18px; letter-spacing: -.01em; color: #0f172a; }
+  .card-head {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 10px; margin-bottom: 12px;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid #cbd5e1; background: #fff; color: #1e293b;
+    border-radius: 12px; padding: 10px 16px;
+    font: inherit; font-size: 15px; font-weight: 650; line-height: 1.2;
+    cursor: pointer; white-space: nowrap;
+    transition: transform .05s, box-shadow .15s, background .15s, opacity .15s;
+  }
+  .btn:hover:not(:disabled) { background: #f8fafc; box-shadow: 0 2px 8px #00000012; }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn.primary {
+    border: none; color: #fff;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    box-shadow: 0 6px 16px #4f46e533;
+    padding: 11px 20px;
+  }
+  .btn.primary:hover:not(:disabled) { background: linear-gradient(135deg, #4338ca, #6d28d9); }
+  .btn.danger {
+    border: none; color: #fff;
+    background: linear-gradient(135deg, #dc2626, #ea580c);
+    box-shadow: 0 6px 16px #dc262633;
+    padding: 11px 20px;
+  }
+  .btn.danger:hover:not(:disabled) { background: linear-gradient(135deg, #b91c1c, #c2410c); }
+  .btn.ghost { background: transparent; border-color: #e2e8f0; color: #475569; }
+
+  textarea {
+    width: 100%; min-height: 98px; resize: vertical;
+    padding: 13px 15px;
+    border: 1.5px solid #cbd5e1; border-radius: 14px;
+    background: #f8fafc; color: #0f172a;
+    font: inherit; font-size: 17px; line-height: 1.5;
+  }
+  textarea:focus { outline: none; border-color: #6366f1; background: #fff; box-shadow: 0 0 0 4px #6366f11f; }
+  textarea:disabled { opacity: .7; }
+
+  .subject-tabs {
+    display: inline-flex; gap: 4px; margin-top: 12px; padding: 4px;
+    background: #eef2ff; border: 1px solid #dbe3ff; border-radius: 13px;
+  }
+  .subject-tab {
+    border: none; background: transparent; color: #64748b;
+    border-radius: 9px; padding: 8px 15px; cursor: pointer;
+    font: inherit; font-size: 14px; font-weight: 700; line-height: 1.2;
+    transition: background .15s, color .15s, box-shadow .15s;
+  }
+  .subject-tab:hover:not(:disabled):not(.active) { color: #3730a3; background: #ffffff80; }
+  .subject-tab.active { background: #fff; color: #4338ca; box-shadow: 0 1px 5px #0f172a1f; }
+  .subject-tab:disabled { opacity: .55; cursor: not-allowed; }
+
+  .presets { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 11px; }
+  .subject-panel { margin-top: 0; }
+  .presets + .presets { margin-top: 7px; }
+  .presets-label { font-size: 13.5px; color: #64748b; margin-right: 2px; }
+  .chip {
+    border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+    border-radius: 999px; padding: 6px 12px;
+    font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .chip:hover:not(:disabled) { background: #eef2ff; border-color: #a5b4fc; color: #3730a3; }
+  .chip.active { background: #eef2ff; border-color: #818cf8; color: #4338ca; }
+  .chip:disabled { opacity: .5; cursor: not-allowed; }
+
+  .soft-toggle {
+    display: flex; align-items: flex-start; gap: 9px;
+    margin: 0 0 13px; padding: 10px 13px;
+    background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px;
+    font-size: 13.5px; line-height: 1.4; color: #166534; cursor: pointer; user-select: none;
+    transition: background .15s, border-color .15s, color .15s, opacity .15s;
+  }
+  .soft-toggle input { width: 17px; height: 17px; margin: 2px 0 0; flex: none; accent-color: #16a34a; cursor: pointer; }
+  .soft-toggle b { font-weight: 700; }
+  .soft-toggle.strict { background: #f8fafc; border-color: #e2e8f0; color: #475569; }
+  .soft-toggle.strict input { accent-color: #64748b; }
+  .soft-toggle.locked { opacity: .6; cursor: default; }
+  .soft-toggle.locked input { cursor: not-allowed; }
+
+  .auto-toggle {
+    margin-bottom: 9px;
+    background: #eef2ff; border-color: #c7d2fe; color: #3730a3;
+  }
+  .auto-toggle input { accent-color: #4f46e5; }
+  .auto-toggle.off { background: #f8fafc; border-color: #e2e8f0; color: #64748b; }
+  .auto-toggle.off input { accent-color: #94a3b8; }
+
+  .statusrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 2px; }
+  .status { font-size: 15px; color: #475569; line-height: 1.4; }
+  .status.listening::before {
+    content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 8px;
+    border-radius: 50%; background: #ef4444; vertical-align: 1px;
+    animation: pulse 1s ease-in-out infinite;
+  }
+  .status.err { color: #b91c1c; font-weight: 600; }
+  .status.good { color: #15803d; font-weight: 600; }
+  .status.warn { color: #b45309; font-weight: 600; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .3; transform: scale(.75); } }
+
+  .score { flex: none; font-size: 28px; font-weight: 800; color: #4f46e5; font-variant-numeric: tabular-nums; line-height: 1; }
+  .progress { height: 10px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-top: 12px; }
+  .bar { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #6366f1, #22c55e); transition: width .25s ease; }
+  .counter { margin-top: 7px; font-size: 13.5px; color: #64748b; }
+
+  .result { margin-top: 14px; padding: 13px 16px; border-radius: 14px; border: 1px solid; }
+  .result.ok { background: #f0fdf4; border-color: #86efac; }
+  .result.warn { background: #fffbeb; border-color: #fcd34d; }
+  .result.bad { background: #fef2f2; border-color: #fca5a5; }
+  .res-title { font-size: 17px; font-weight: 800; color: #0f172a; line-height: 1.35; }
+  .res-sub { margin-top: 2px; font-size: 14.5px; color: #475569; }
+  .res-row { margin-top: 8px; line-height: 1.9; }
+  .res-label { font-size: 13.5px; font-weight: 700; color: #475569; margin-right: 4px; }
+  .res-chip { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 13.5px; font-weight: 650; margin: 2px 4px 2px 0; line-height: 1.55; }
+  .res-chip.miss { background: #fee2e2; color: #991b1b; }
+  .res-chip.extra { background: #fef3c7; color: #92400e; }
+  .res-chip.approx { background: #bbf7d0; color: #065f46; }
+  .res-chip.soft { background: #fef3c7; color: #92400e; }
+
+  .prompter {
+    margin-top: 16px; padding: 16px 18px;
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px;
+    font-size: clamp(20px, 2.4vw, 26px); line-height: 1.7; color: #334155;
+    max-height: 52vh; overflow-y: auto;
+  }
+  .prompter .line { white-space: pre-wrap; margin: 0 0 .3em; }
+  .prompter .line.empty { height: .55em; margin: 0; }
+  .prompter .line:last-child { margin-bottom: 0; }
+  .w { padding: 2px 3px; border-radius: 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; transition: background .12s, color .12s; }
+  .w.ok { background: #bbf7d0; color: #14532d; }
+  .w.live { background: #dcfce7; color: #15803d; outline: 1.5px dashed #4ade80; outline-offset: -1px; }
+  .w.miss { background: #fecaca; color: #7f1d1d; text-decoration: underline wavy #ef4444 1.5px; text-underline-offset: 4px; }
+  .w.ok.approx { background: #bbf7d0; color: #065f46; text-decoration: underline dotted #059669 1.5px; text-underline-offset: 4px; }
+  .w.softmiss { background: #fef3c7; color: #92400e; text-decoration: underline dashed #f59e0b 1.5px; text-underline-offset: 4px; }
+
+  .heardbox { margin-top: 14px; }
+  .heard-label { font-size: 13.5px; font-weight: 650; color: #64748b; margin-bottom: 5px; }
+  .heard {
+    min-height: 46px; max-height: 120px; overflow-y: auto;
+    padding: 10px 13px; border-radius: 12px;
+    background: #0f172a; color: #e2e8f0;
+    font-size: 16px; line-height: 1.5;
+  }
+  .heard .muted { color: #94a3b8; }
+  .heard .interim { color: #fbbf24; font-style: italic; }
+
+  .warn-banner {
+    margin-bottom: 14px; padding: 12px 15px; border-radius: 14px;
+    background: #fff7ed; border: 1px solid #fdba74; color: #9a3412;
+    font-size: 14.5px; line-height: 1.45;
+  }
+
+  .tips h3 { margin: 0 0 8px; font-size: 15.5px; color: #0f172a; }
+  .tips ul { margin: 0; padding-left: 20px; color: #475569; font-size: 14.5px; line-height: 1.55; }
+  .tips li { margin-bottom: 3px; }
+  .foot { text-align: center; color: #64748b; font-size: 13px; line-height: 1.5; margin: 18px 0 0; }
+
+  /* ── Тёмная тема (по умолчанию) ── */
+  html[data-theme="dark"] { color-scheme: dark; }
+  html[data-theme="dark"] body {
+    color: #e2e8f0;
+    background:
+      radial-gradient(1100px 520px at 8% -12%, #312e81aa 0%, transparent 60%),
+      radial-gradient(900px 460px at 100% 0%, #0f766e55 0%, transparent 55%),
+      #0b1120;
+  }
+  html[data-theme="dark"] .ad { background: linear-gradient(90deg, #3b2a08, #4a3410); border-bottom-color: #d97706; color: #fde68a; }
+  html[data-theme="dark"] .ad-close { background: #ffffff1a; color: #fde68a; }
+  html[data-theme="dark"] .ad-close:hover { background: #ffffff30; }
+  html[data-theme="dark"] .theme-btn { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+  html[data-theme="dark"] .theme-btn:hover { background: #273549; border-color: #818cf8; color: #e0e7ff; }
+  html[data-theme="dark"] .sub,
+  html[data-theme="dark"] .presets-label,
+  html[data-theme="dark"] .counter,
+  html[data-theme="dark"] .heard-label,
+  html[data-theme="dark"] .foot { color: #94a3b8; }
+  html[data-theme="dark"] .card { background: #111a2e; border-color: #263248; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+  html[data-theme="dark"] .card.recording { border-color: #818cf8; box-shadow: 0 0 0 3px #818cf833, 0 10px 30px rgba(0, 0, 0, .4); }
+  html[data-theme="dark"] .card h2,
+  html[data-theme="dark"] .res-title,
+  html[data-theme="dark"] .tips h3 { color: #f8fafc; }
+  html[data-theme="dark"] .btn { border-color: #334155; background: #1e293b; color: #e2e8f0; }
+  html[data-theme="dark"] .btn:hover:not(:disabled) { background: #273549; box-shadow: 0 2px 8px #00000060; }
+  html[data-theme="dark"] .btn.primary { border: none; color: #fff; background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+  html[data-theme="dark"] .btn.primary:hover:not(:disabled) { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+  html[data-theme="dark"] .btn.danger { border: none; color: #fff; background: linear-gradient(135deg, #dc2626, #ea580c); }
+  html[data-theme="dark"] .btn.danger:hover:not(:disabled) { background: linear-gradient(135deg, #b91c1c, #c2410c); }
+  html[data-theme="dark"] .btn.ghost { background: transparent; border-color: #334155; color: #cbd5e1; }
+  html[data-theme="dark"] .btn.ghost:hover:not(:disabled) { background: #273549; }
+  html[data-theme="dark"] textarea { background: #0b1324; border-color: #334155; color: #e2e8f0; }
+  html[data-theme="dark"] textarea:focus { background: #0f172a; border-color: #818cf8; box-shadow: 0 0 0 4px #818cf82e; }
+  html[data-theme="dark"] .subject-tabs { background: #0b1324; border-color: #263248; }
+  html[data-theme="dark"] .subject-tab { color: #94a3b8; }
+  html[data-theme="dark"] .subject-tab:hover:not(:disabled):not(.active) { background: #17203a; color: #e0e7ff; }
+  html[data-theme="dark"] .subject-tab.active { background: #312e81; color: #e0e7ff; box-shadow: 0 1px 5px #00000066; }
+  html[data-theme="dark"] .chip { background: #1a2438; border-color: #334155; color: #cbd5e1; }
+  html[data-theme="dark"] .chip:hover:not(:disabled) { background: #312e81; border-color: #6366f1; color: #e0e7ff; }
+  html[data-theme="dark"] .chip.active { background: #312e81; border-color: #818cf8; color: #e0e7ff; }
+  html[data-theme="dark"] .soft-toggle { background: #0f2a1d; border-color: #166534; color: #bbf7d0; }
+  html[data-theme="dark"] .soft-toggle.strict { background: #0b1324; border-color: #334155; color: #cbd5e1; }
+  html[data-theme="dark"] .auto-toggle { background: #17203a; border-color: #3730a3; color: #c7d2fe; }
+  html[data-theme="dark"] .auto-toggle.off { background: #0b1324; border-color: #334155; color: #94a3b8; }
+  html[data-theme="dark"] .status { color: #cbd5e1; }
+  html[data-theme="dark"] .status.err { color: #fca5a5; }
+  html[data-theme="dark"] .status.good { color: #86efac; }
+  html[data-theme="dark"] .status.warn { color: #fcd34d; }
+  html[data-theme="dark"] .score { color: #a5b4fc; }
+  html[data-theme="dark"] .progress { background: #1e293b; }
+  html[data-theme="dark"] .result.ok { background: #0f2a1d; border-color: #166534; }
+  html[data-theme="dark"] .result.warn { background: #2b2109; border-color: #a16207; }
+  html[data-theme="dark"] .result.bad { background: #2a1114; border-color: #991b1b; }
+  html[data-theme="dark"] .res-sub,
+  html[data-theme="dark"] .res-label { color: #cbd5e1; }
+  html[data-theme="dark"] .res-chip.miss { background: #4c1d24; color: #fecaca; }
+  html[data-theme="dark"] .res-chip.extra,
+  html[data-theme="dark"] .res-chip.soft { background: #422c09; color: #fde68a; }
+  html[data-theme="dark"] .res-chip.approx { background: #14532d; color: #bbf7d0; }
+  html[data-theme="dark"] .prompter { background: #0b1324; border-color: #263248; color: #e2e8f0; }
+  html[data-theme="dark"] .w.ok { background: #14532d; color: #bbf7d0; }
+  html[data-theme="dark"] .w.live { background: #1a3a2a; color: #86efac; outline-color: #4ade80; }
+  html[data-theme="dark"] .w.miss { background: #5b1a1a; color: #fecaca; text-decoration-color: #f87171; }
+  html[data-theme="dark"] .w.ok.approx { background: #14532d; color: #bbf7d0; text-decoration-color: #34d399; }
+  html[data-theme="dark"] .w.softmiss { background: #422c09; color: #fde68a; text-decoration-color: #fbbf24; }
+  html[data-theme="dark"] .heard { background: #050a15; color: #e2e8f0; border: 1px solid #1e293b; }
+  html[data-theme="dark"] .heard .muted { color: #94a3b8; }
+  html[data-theme="dark"] .warn-banner { background: #3b1d0a; border-color: #c2410c; color: #fed7aa; }
+  html[data-theme="dark"] .tips ul { color: #cbd5e1; }
+
+  @media (max-width: 560px) {
+    .wrap { padding: 16px 12px 34px; }
+    .card { padding: 16px 14px; border-radius: 16px; }
+    .hero-badge { width: 46px; height: 46px; font-size: 23px; border-radius: 14px; }
+    .hero h1 { font-size: 25px; }
+    .sub { font-size: 14px; }
+    .subject-tabs { display: flex; }
+    .subject-tab { flex: 1 1 0; padding: 9px 10px; }
+    .ad { flex-wrap: wrap; padding: 7px 10px; font-size: 13.5px; gap: 6px; }
+    .ad-text { flex-basis: calc(100% - 110px); }
+    .score { font-size: 24px; }
+    .prompter { padding: 12px 13px; font-size: 20px; max-height: 46vh; }
+    .btn { padding: 9px 13px; font-size: 14.5px; }
+    .btn.primary, .btn.danger { padding: 10px 15px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ad" id="ad">
+  <span class="ad-label">Реклама · шутка</span>
+  <span class="ad-text" id="adText"></span>
+  <button class="ad-close" id="adClose" type="button" title="Убрать рекламу">Убрать 😄</button>
+</div>
+
+<main class="wrap">
+  <header class="hero">
+    <div class="hero-badge">🎤</div>
+    <div class="hero-text">
+      <h1>Тренажёр речи</h1>
+      <p class="sub">Вставь текст → говори вслух → смотри, что засчиталось. Проверка щадящая: 1–2 буквы, окончания и «не полный» вместо «неполный» прощаются.</p>
+    </div>
+    <button class="theme-btn" id="themeBtn" type="button" title="Переключить тему">☀️ Светлая</button>
+  </header>
+
+  <div class="warn-banner" id="browserWarn" hidden></div>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>1. Текст, который учишь</h2>
+      <button class="btn ghost" id="speakBtn" type="button">🔊 Послушать пример</button>
+    </div>
+    <textarea id="source" rows="4" spellcheck="false" placeholder="Вставь сюда правило, определение, стих…"></textarea>
+    <div class="subject-tabs" role="group" aria-label="Разделы правил">
+      <button class="subject-tab active" id="tabAlgebra" type="button" aria-pressed="true" aria-controls="panelAlgebra" data-subject="algebra">🧮 Алгебра</button>
+      <button class="subject-tab" id="tabGeometry" type="button" aria-pressed="false" aria-controls="panelGeometry" data-subject="geometry">📐 Геометрия</button>
+    </div>
+
+    <div class="subject-panel" id="panelAlgebra" data-subject-panel="algebra">
+      <div class="presets">
+        <span class="presets-label">Формулы:</span>
+        <button class="chip" type="button" data-preset="sumCubes">Сумма кубов</button>
+        <button class="chip" type="button" data-preset="diffCubes">Разность кубов</button>
+        <button class="chip" type="button" data-preset="diffSquares">Разность квадратов</button>
+        <button class="chip" type="button" data-preset="squareSum">Квадрат суммы</button>
+        <button class="chip" type="button" data-preset="squareDiff">Квадрат разности</button>
+        <button class="chip" type="button" data-preset="all">Все 5 формул</button>
+      </div>
+    </div>
+
+    <div class="subject-panel" id="panelGeometry" data-subject-panel="geometry" hidden>
+      <div class="presets">
+        <span class="presets-label">Равнобедренный треугольник:</span>
+        <button class="chip" type="button" data-preset="isoDef" title="Определение равнобедренного треугольника">Определение</button>
+        <button class="chip" type="button" data-preset="isoAng" title="Углы при основании равны">Углы при основании</button>
+        <button class="chip" type="button" data-preset="isoBis" title="Биссектриса к основанию — медиана и высота">Биссектриса</button>
+        <button class="chip" type="button" data-preset="isoAll">Все 3</button>
+      </div>
+      <div class="presets">
+        <span class="presets-label">Равенство треугольников:</span>
+        <button class="chip" type="button" data-preset="triSas" title="1-й признак: по двум сторонам и углу между ними">1-й признак</button>
+        <button class="chip" type="button" data-preset="triAsa" title="2-й признак: по стороне и двум прилежащим углам">2-й признак</button>
+        <button class="chip" type="button" data-preset="triSss" title="3-й признак: по трём сторонам">3-й признак</button>
+        <button class="chip" type="button" data-preset="triAll">Все 3</button>
+      </div>
+      <div class="presets">
+        <span class="presets-label">Параллельность прямых:</span>
+        <button class="chip" type="button" data-preset="parNakr" title="Признак 1: накрест лежащие углы">Накрест лежащие</button>
+        <button class="chip" type="button" data-preset="parOdno" title="Признак 2: сумма односторонних углов равна 180°">Односторонние</button>
+        <button class="chip" type="button" data-preset="parSootv" title="Признак 3: соответственные углы">Соответственные</button>
+        <button class="chip" type="button" data-preset="parAll">Все 3 признака</button>
+        <button class="chip" type="button" data-preset="geoAll" title="Все правила по геометрии из конспекта">Вся геометрия</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="practiceCard">
+    <div class="card-head">
+      <h2>2. Говори</h2>
+      <div class="controls">
+        <button class="btn primary" id="micBtn" type="button">🎤 Начать говорить</button>
+        <button class="btn danger" id="finishBtn" type="button" hidden>⏹ Закончить и проверить</button>
+        <button class="btn ghost" id="resetBtn" type="button" title="Сбросить попытку">↺ Сброс</button>
+      </div>
+    </div>
+
+    <label class="soft-toggle auto-toggle" id="autoMicToggle" for="autoMicChk">
+      <input type="checkbox" id="autoMicChk" checked>
+      <span><b>Микрофон сам включается</b> — начнёт слушать при открытии и после смены текста. Разбор после проверки не сбрасывается: посмотри ошибки, потом нажми «Сказать ещё раз». Сними галочку, если нужна пауза.</span>
+    </label>
+
+    <label class="soft-toggle" id="softToggle" for="softChk">
+      <input type="checkbox" id="softChk" checked>
+      <span><b>Щадящая проверка</b> — прощает 1–2 буквы, окончания, «е/ё» и слитное/раздельное написание. Сними галочку, если хочешь проверку буква в букву.</span>
+    </label>
+
+    <div class="statusrow">
+      <div class="status" id="status">Нажми «Начать говорить» и читай текст вслух</div>
+      <div class="score" id="score">0%</div>
+    </div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="counter" id="counter">Засчитано 0 из 0 слов</div>
+
+    <div class="result" id="result" hidden></div>
+
+    <div class="prompter" id="prompter" aria-live="off"></div>
+
+    <div class="heardbox">
+      <div class="heard-label">👂 Слышу (как понял микрофон):</div>
+      <div class="heard" id="heard"><span class="muted">пока тихо…</span></div>
+    </div>
+  </section>
+
+  <section class="card tips">
+    <h3>Полезно знать</h3>
+    <ul>
+      <li>Если браузер спросит доступ к микрофону — нажми «Разрешить». Передумал? Значок микрофона есть в адресной строке.</li>
+      <li>Распознавание речи лучше всего работает в <b>Chrome</b> или <b>Edge</b> и требует интернет — звук уходит в облако сервиса распознавания.</li>
+      <li>Над правилами переключай раздел: «Алгебра» — формулы сокращённого умножения, «Геометрия» — треугольники и параллельность прямых.</li>
+      <li>Проверка щадящая: 1–2 буквы, окончания, «е/ё» и слитное/раздельное («не полный» = «неполный») не считаются ошибкой. Такие слова подсвечиваются зелёным с пунктиром, а внизу видно, что именно услышал микрофон.</li>
+      <li>Совсем не расслышанные короткие слова («и», «на», «их») подсвечиваются жёлтым и не портят процент. Красное — только то, что действительно не засчиталось: перечитай это слово отдельно и попробуй ещё раз.</li>
+      <li>Сними галочку «Щадящая проверка», если нужна строгость буква в букву.</li>
+      <li>«Микрофон сам включается» запускает запись при открытии и после правки текста или выбора правила. После проверки разбор остаётся на экране — посмотри ошибки и нажми «Сказать ещё раз». Если нужна пауза — сними галочку.</li>
+      <li>Кнопка «Послушать пример» читает текст голосом — удобно повторить за диктором перед тем, как говорить самому.</li>
+    </ul>
+  </section>
+
+  <p class="foot">Всё работает прямо в браузере, текст никуда не сохраняется.<br>Настоящей рекламы и Илона Маска внутри нет — только неполный квадрат 😉</p>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const PRESETS = {
+    squareSum: 'Квадрат суммы двух выражений равен квадрату первого выражения плюс удвоенное произведение первого на второе и плюс квадрат второго выражения.',
+    squareDiff: 'Квадрат разности двух выражений равен квадрату первого выражения минус удвоенное произведение первого на второе и плюс квадрат второго выражения.',
+    diffSquares: 'Разность квадратов двух выражений равна произведению разности этих выражений на их сумму.',
+    sumCubes: 'Сумма кубов двух выражений равна произведению суммы этих выражений на неполный квадрат их разности.',
+    diffCubes: 'Разность кубов двух выражений равна произведению разности этих выражений на неполный квадрат их суммы.'
+  };
+  PRESETS.all = [PRESETS.squareSum, PRESETS.squareDiff, PRESETS.diffSquares, PRESETS.sumCubes, PRESETS.diffCubes].join('\n\n');
+
+  // Геометрия: равнобедренный треугольник (как в конспекте)
+  PRESETS.isoDef = 'Равнобедренный треугольник — это треугольник, у которого две стороны равны, они называются боковыми, а третья называется основанием.';
+  PRESETS.isoAng = 'В равнобедренном треугольнике углы при основании равны.';
+  PRESETS.isoBis = 'В равнобедренном треугольнике биссектриса, проведённая к основанию, является медианой и высотой.';
+  PRESETS.isoAll = [PRESETS.isoDef, PRESETS.isoAng, PRESETS.isoBis].join('\n\n');
+
+  // Геометрия: признаки равенства треугольников (как в конспекте)
+  PRESETS.triSas = 'Если две стороны и угол между ними одного треугольника соответственно равны двум сторонам и углу между ними другого треугольника, то такие треугольники равны.';
+  PRESETS.triAsa = 'Если сторона и два прилежащих к ней угла одного треугольника соответственно равны стороне и двум прилежащим к ней углам другого треугольника, то такие треугольники равны.';
+  PRESETS.triSss = 'Если три стороны одного треугольника соответственно равны трём сторонам другого треугольника, то такие треугольники равны.';
+  PRESETS.triAll = [PRESETS.triSas, PRESETS.triAsa, PRESETS.triSss].join('\n\n');
+
+  // Геометрия: признаки параллельности прямых (как в конспекте)
+  PRESETS.parNakr = 'Если накрест лежащие углы, образованные при пересечении двух прямых секущей, равны, то прямые параллельны.';
+  PRESETS.parOdno = 'Если сумма односторонних углов, образованных при пересечении двух прямых секущей, равна ста восьмидесяти градусам, то прямые параллельны.';
+  PRESETS.parSootv = 'Если соответственные углы, образованные при пересечении двух прямых секущей, равны, то прямые параллельны.';
+  PRESETS.parAll = [PRESETS.parNakr, PRESETS.parOdno, PRESETS.parSootv].join('\n\n');
+
+  // Вся геометрия из конспекта: 3 темы по 3 правила
+  PRESETS.geoAll = [PRESETS.isoAll, PRESETS.triAll, PRESETS.parAll].join('\n\n');
+
+  const $ = (id) => document.getElementById(id);
+  const source = $('source'), prompter = $('prompter'), heardEl = $('heard'), statusEl = $('status'),
+        scoreEl = $('score'), barEl = $('bar'), counterEl = $('counter'), resultEl = $('result'),
+        micBtn = $('micBtn'), finishBtn = $('finishBtn'), resetBtn = $('resetBtn'), speakBtn = $('speakBtn'),
+        adEl = $('ad'), adText = $('adText'), adClose = $('adClose'), browserWarn = $('browserWarn'),
+        practiceCard = $('practiceCard'), softChk = $('softChk'), softToggle = $('softToggle'),
+        autoMicChk = $('autoMicChk'), autoMicToggle = $('autoMicToggle'), themeBtn = $('themeBtn');
+  const subjectTabs = Array.from(document.querySelectorAll('.subject-tab'));
+  const subjectPanels = Array.from(document.querySelectorAll('.subject-panel'));
+
+  // Настройки запоминаются между открытиями страницы
+  const prefGet = (k, def) => { try { const v = localStorage.getItem(k); return v === null ? def : v; } catch (e) { return def; } };
+  const prefSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  let autoMic = prefGet('rechi_auto_mic', '1') !== '0';
+  let theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+  let autoTimer = 0;
+  let gestureArmed = false;
+  const AUTO_EDIT_MS = 1300;      // пауза после правки текста перед автозапуском
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const speechSupported = !!SR;
+
+  let words = [];            // { text, norm, el }
+  let state = 'idle';        // idle | listening | finishing | finished
+  let recog = null;
+  let wantListening = false;
+  let finishPending = false;
+  let finalText = '';
+  let interimText = '';
+  let speaking = false;
+
+  // ── Вспомогательное ──
+  const norm = (w) => w.toLowerCase().replace(/ё/g, 'е');
+
+  function wordsFromSpeech(text) {
+    const m = text.toLowerCase().replace(/ё/g, 'е').match(/[a-zа-я0-9]+/g);
+    return m || [];
+  }
+
+  function countMap(arr) {
+    const m = new Map();
+    for (const w of arr) m.set(w, (m.get(w) || 0) + 1);
+    return [...m.entries()];
+  }
+
+  // ── Текст на экране ──
+  function renderPrompter() {
+    prompter.textContent = '';
+    words = [];
+    const lines = source.value.split(/\r?\n/);
+    const re = /[A-Za-zА-Яа-яЁё0-9]+|[^A-Za-zА-Яа-яЁё0-9]+/g;
+    lines.forEach((line) => {
+      const lineEl = document.createElement('div');
+      lineEl.className = 'line';
+      re.lastIndex = 0;
+      let m, hasWord = false;
+      while ((m = re.exec(line)) !== null) {
+        const chunk = m[0];
+        if (/^[A-Za-zА-Яа-яЁё0-9]+$/.test(chunk)) {
+          const span = document.createElement('span');
+          span.className = 'w';
+          span.textContent = chunk;
+          lineEl.appendChild(span);
+          words.push({ text: chunk, norm: norm(chunk), el: span });
+          hasWord = true;
+        } else {
+          lineEl.appendChild(document.createTextNode(chunk));
+        }
+      }
+      if (!hasWord) lineEl.classList.add('empty');
+      prompter.appendChild(lineEl);
+    });
+  }
+
+  // ── Мягкое сравнение слов (прощает ошибки распознавания) ──
+  function lev(a, b, maxD) {
+    const la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > maxD) return maxD + 1;
+    let prev = new Array(lb + 1), cur = new Array(lb + 1);
+    for (let j = 0; j <= lb; j++) prev[j] = j;
+    for (let i = 1; i <= la; i++) {
+      cur[0] = i;
+      let rowMin = i;
+      const ca = a[i - 1];
+      for (let j = 1; j <= lb; j++) {
+        const cost = ca === b[j - 1] ? 0 : 1;
+        let v = prev[j - 1] + cost;
+        if (prev[j] + 1 < v) v = prev[j] + 1;
+        if (cur[j - 1] + 1 < v) v = cur[j - 1] + 1;
+        cur[j] = v;
+        if (v < rowMin) rowMin = v;
+      }
+      if (rowMin > maxD) return maxD + 1;
+      const tmp = prev; prev = cur; cur = tmp;
+    }
+    return prev[lb];
+  }
+
+  function wordSim(a, b) {
+    if (a === b) return { score: 1, exact: true };
+    const la = a.length, lb = b.length;
+    const minL = Math.min(la, lb), maxL = Math.max(la, lb);
+    if (minL < 3) return null;                            // короткие слова — только точно
+    const allowed = maxL <= 3 ? 1 : maxL <= 11 ? 2 : 3;   // 3 буквы: 1, 4–11: 2, 12+: 3
+    if (Math.abs(la - lb) > allowed) return null;
+    const d = lev(a, b, allowed);
+    if (d > allowed) return null;
+    const sim = 1 - d / maxL;
+    if (sim < 0.6) return null;
+    return { score: sim, exact: false };
+  }
+
+  // Выравнивание услышанных слов с текстом: нечёткие пары, склейка и разделение слов
+  function align(target, heard, soft) {
+    const n = target.length, m = heard.length;
+    const matchedT = new Uint8Array(n), matchedH = new Uint8Array(m);
+    const tToH = new Int32Array(n).fill(-1), infoT = new Array(n).fill(null);
+    if (!n || !m) return { matchedT, matchedH, tToH, infoT, count: 0 };
+    const dp = [], ch = [];
+    for (let i = 0; i <= n; i++) { dp.push(new Int32Array(m + 1)); ch.push(new Uint8Array(m + 1)); }
+    for (let i = n - 1; i >= 0; i--) {
+      for (let j = m - 1; j >= 0; j--) {
+        let best = 0, bestC = 0;
+        let v = dp[i + 1][j]; if (v > best) { best = v; bestC = 0; }        // пропустить слово текста
+        v = dp[i][j + 1]; if (v > best) { best = v; bestC = 1; }            // пропустить услышанное
+        if (soft && j + 1 < m) {                                            // «не полный» → «неполный»
+          const merged = heard[j] + heard[j + 1];
+          if (merged.length <= 26) {
+            const s = wordSim(target[i], merged);
+            if (s) {
+              v = dp[i + 1][j + 2] + (s.exact ? 96 : 58 + Math.round(35 * s.score));
+              if (v >= best) { best = v; bestC = 3; }
+            }
+          }
+        }
+        if (soft && i + 1 < n) {                                            // «не полный» в тексте → «неполный» в речи
+          const mergedT = target[i] + target[i + 1];
+          if (mergedT.length <= 26) {
+            const s = wordSim(mergedT, heard[j]);
+            if (s) {
+              v = dp[i + 2][j + 1] + (s.exact ? 96 : 58 + Math.round(35 * s.score));
+              if (v >= best) { best = v; bestC = 4; }
+            }
+          }
+        }
+        const sc = soft ? wordSim(target[i], heard[j]) : (target[i] === heard[j] ? { score: 1, exact: true } : null);
+        if (sc) {                                                           // совпадение важнее пропуска при равном счёте
+          v = dp[i + 1][j + 1] + (sc.exact ? 100 : 60 + Math.round(35 * sc.score));
+          if (v >= best) { best = v; bestC = 2; }
+        }
+        dp[i][j] = best; ch[i][j] = bestC;
+      }
+    }
+    let i = 0, j = 0, count = 0;
+    while (i < n && j < m) {
+      const c = ch[i][j];
+      if (c === 2) {
+        const s = (soft && wordSim(target[i], heard[j])) || { exact: target[i] === heard[j] };
+        matchedT[i] = 1; matchedH[j] = 1; tToH[i] = j; count++;
+        if (!s.exact) infoT[i] = { heard: heard[j], word: target[i] };
+        i++; j++;
+      } else if (c === 3) {
+        matchedT[i] = 1; matchedH[j] = 1; matchedH[j + 1] = 1; tToH[i] = j; count++;
+        infoT[i] = { heard: heard[j] + ' ' + heard[j + 1], word: target[i] };
+        i++; j += 2;
+      } else if (c === 4) {
+        matchedT[i] = 1; matchedT[i + 1] = 1; matchedH[j] = 1;
+        tToH[i] = j; tToH[i + 1] = j; count += 2;
+        infoT[i] = { heard: heard[j], word: target[i] + target[i + 1] };
+        infoT[i + 1] = { heard: heard[j], word: target[i] + target[i + 1], dup: true };
+        i += 2; j++;
+      } else if (c === 0) i++;
+      else j++;
+    }
+    return { matchedT, matchedH, tToH, infoT, count };
+  }
+
+  // ── Интерфейс ──
+  function setStatus(text, kind) {
+    statusEl.textContent = text;
+    statusEl.className = 'status' + (kind ? ' ' + kind : '');
+  }
+
+  function updateStats(matched, total, pct) {
+    scoreEl.textContent = pct + '%';
+    barEl.style.width = pct + '%';
+    counterEl.textContent = total
+      ? `Засчитано ${matched} из ${total} слов · ${pct}%`
+      : 'В тексте пока нет слов';
+  }
+
+  function renderHeard() {
+    const f = finalText.trim();
+    const inter = interimText.trim();
+    if (!f && !inter) {
+      heardEl.innerHTML = '<span class="muted">пока тихо…</span>';
+      return;
+    }
+    heardEl.textContent = '';
+    if (f) heardEl.appendChild(document.createTextNode(f + (inter ? ' ' : '')));
+    if (inter) {
+      const s = document.createElement('span');
+      s.className = 'interim';
+      s.textContent = inter;
+      heardEl.appendChild(s);
+    }
+    heardEl.scrollTop = heardEl.scrollHeight;
+  }
+
+  function setState(s) {
+    state = s;
+    const busy = s === 'listening' || s === 'finishing';
+    const lockEditor = busy && !autoMic;
+    source.disabled = lockEditor;
+    speakBtn.disabled = busy;
+    resetBtn.disabled = busy;
+    finishBtn.hidden = !busy;
+    micBtn.hidden = busy;
+    finishBtn.disabled = s === 'finishing';
+    document.querySelectorAll('.chip').forEach((b) => { b.disabled = lockEditor; });
+    subjectTabs.forEach((b) => { b.disabled = lockEditor; });
+    softChk.disabled = busy;
+    softToggle.classList.toggle('locked', busy);
+    micBtn.textContent = s === 'finished' ? '🎤 Сказать ещё раз' : '🎤 Начать говорить';
+    micBtn.disabled = !speechSupported || words.length === 0;
+    practiceCard.classList.toggle('recording', s === 'listening');
+  }
+
+  function clearAttemptUI() {
+    cancelAutoStart();
+    finalText = ''; interimText = '';
+    wantListening = false; finishPending = false;
+    words.forEach((w) => { w.el.classList.remove('ok', 'miss', 'live', 'approx', 'softmiss'); w.el.removeAttribute('title'); });
+    resultEl.hidden = true;
+    resultEl.textContent = '';
+    resultEl.className = 'result';
+    setState('idle');
+    updateStats(0, words.length, 0);
+    renderHeard();
+  }
+
+  // ── Автомикрофон и тема (запоминаются) ──
+  function updateAutoUi() {
+    autoMicChk.checked = autoMic;
+    autoMicToggle.classList.toggle('off', !autoMic);
+    autoMicChk.disabled = !speechSupported;
+  }
+
+  function cancelAutoStart() {
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = 0; }
+  }
+
+  function scheduleAutoStart(delay) {
+    cancelAutoStart();
+    if (!autoMic || !speechSupported || !words.length) return;
+    autoTimer = setTimeout(() => {
+      autoTimer = 0;
+      if (!autoMic || !speechSupported || !words.length) return;
+      if (state !== 'idle') return;       // разбор после проверки не сбрасываем
+      if (speaking) return;
+      startListening();
+    }, delay);
+  }
+
+  function armGestureStart() {
+    if (gestureArmed) return;
+    gestureArmed = true;
+    const h = () => {
+      document.removeEventListener('pointerdown', h, true);
+      document.removeEventListener('keydown', h, true);
+      gestureArmed = false;
+      if (!autoMic || speaking) return;
+      if (state === 'idle' && words.length) scheduleAutoStart(120);
+    };
+    document.addEventListener('pointerdown', h, true);
+    document.addEventListener('keydown', h, true);
+  }
+
+  function stopListeningQuietly() {
+    cancelAutoStart();
+    wantListening = false;
+    finishPending = false;
+    if (recog) { try { recog.abort(); } catch (e) {} }
+  }
+
+  function setAutoMic(on) {
+    autoMic = !!on;
+    prefSet('rechi_auto_mic', autoMic ? '1' : '0');
+    updateAutoUi();
+    if (!autoMic) {
+      const pending = !!autoTimer;
+      cancelAutoStart();
+      if (state === 'listening' || state === 'finishing') {
+        stopListeningQuietly();
+        clearAttemptUI();
+        setStatus(words.length ? 'Пауза. Нажми «Начать говорить», когда будешь готов.' : 'Вставь текст или выбери готовое правило 👆', '');
+      } else {
+        setState(state);
+        if (pending && state === 'idle') {
+          setStatus(words.length ? 'Нажми «Начать говорить» и читай текст вслух' : 'Вставь текст или выбери готовое правило 👆', '');
+        }
+      }
+    } else if (speechSupported && words.length && !speaking && state === 'idle') {
+      startListening();
+    }
+  }
+
+  function applyTheme(t) {
+    theme = t === 'light' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    prefSet('rechi_theme', theme);
+    themeBtn.textContent = theme === 'dark' ? '☀️ Светлая' : '🌙 Чёрная';
+    themeBtn.title = theme === 'dark' ? 'Переключить на светлую тему' : 'Переключить на чёрную тему';
+  }
+
+  function updatePresetActive() {
+    const v = source.value.trim();
+    document.querySelectorAll('.chip').forEach((b) => {
+      b.classList.toggle('active', (PRESETS[b.dataset.preset] || '').trim() === v);
+    });
+  }
+
+  // Подразделы: «Алгебра» и «Геометрия» — показываем только выбранную группу правил
+  function setSubject(name) {
+    subjectTabs.forEach((tab) => {
+      const on = tab.dataset.subject === name;
+      tab.classList.toggle('active', on);
+      tab.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    subjectPanels.forEach((panel) => {
+      panel.hidden = panel.dataset.subjectPanel !== name;
+    });
+  }
+
+  // ── Живая подсветка и итог ──
+  function updateSoftUi() {
+    softToggle.classList.toggle('strict', !softChk.checked);
+  }
+
+  // «180» из распознавания ↔ «ста восьмидесяти» / «сто восемьдесят» в тексте
+  function fitNumbers(norms, heard) {
+    let pair = false;
+    for (let i = 0; i + 1 < norms.length; i++) {
+      if ((norms[i] === 'сто' || norms[i] === 'ста') && (norms[i + 1] === 'восемьдесят' || norms[i + 1] === 'восьмидесяти')) { pair = true; break; }
+    }
+    const out = [];
+    if (pair) {
+      for (const h of heard) {
+        if (h === '180') out.push('ста', 'восьмидесяти'); else out.push(h);
+      }
+    } else {
+      for (let i = 0; i < heard.length; i++) {
+        const w = heard[i], n = heard[i + 1];
+        if ((w === 'сто' || w === 'ста') && (n === 'восемьдесят' || n === 'восьмидесяти')) { out.push('180'); i++; }
+        else out.push(w);
+      }
+    }
+    return out;
+  }
+
+  // Разбор попытки: считает засчитанные слова, короткие «прощённые» и процент
+  function analyze(heardTokens) {
+    const norms = words.map((w) => w.norm);
+    const total = norms.length;
+    const soft = softChk.checked;
+    const heard = fitNumbers(norms, heardTokens);
+    const res = align(norms, heard, soft);
+    const softSet = new Set();
+    if (soft) {
+      for (let i = 0; i < total; i++) {
+        if (!res.matchedT[i] && norms[i].length <= 2) softSet.add(i);
+      }
+    }
+    const credited = res.count + softSet.size;
+    const pct = total ? Math.round(credited / total * 100) : 0;
+    return { res, soft, softSet, credited, total, pct, heard };
+  }
+
+  function approxTitle(inf) {
+    if (inf.heard === inf.word) return 'Услышано: «' + inf.heard + '» — засчитано (слитно/раздельно)';
+    return 'Услышано: «' + inf.heard + '» — засчитал как «' + inf.word + '»';
+  }
+
+  function liveScore() {
+    if (state !== 'listening' && state !== 'finishing') return;
+    const f = wordsFromSpeech(finalText);
+    const inter = wordsFromSpeech(interimText);
+    const a = analyze(f.concat(inter));
+    const res = a.res;
+    const finalCount = fitNumbers(words.map((w) => w.norm), f).length;
+    words.forEach((w, i) => {
+      w.el.classList.remove('ok', 'miss', 'live', 'approx', 'softmiss');
+      w.el.removeAttribute('title');
+      const h = res.tToH[i];
+      if (h >= 0 && h < finalCount) {
+        w.el.classList.add('ok');
+        if (res.infoT[i]) {
+          w.el.classList.add('approx');
+          w.el.title = approxTitle(res.infoT[i]);
+        }
+      } else if (h >= 0) {
+        w.el.classList.add('live');
+      }
+    });
+    updateStats(a.credited, a.total, a.pct);
+  }
+
+  function showResult(a, missed, softList, approx, extras) {
+    const pct = a.pct, total = a.total;
+    let cls, title;
+    if (a.credited === total && total > 0) {
+      cls = 'ok';
+      if (approx.length) title = '🎯 Засчитано! Некоторые слова распознались чуть иначе — я простил.';
+      else if (softList.length) title = '🎯 Мягко засчитано! Короткие словечки не расслышал — на суть не влияет.';
+      else if (extras.length) title = '🎯 Всё совпало! Но были лишние слова — глянь ниже.';
+      else title = '🏆 Идеально! Всё расслышал слово в слово.';
+    } else if (pct >= 90) { cls = 'ok'; title = '👍 Отлично! Почти всё на месте.'; }
+    else if (pct >= 70) { cls = 'warn'; title = '🙂 Хорошо! Осталось перечитать пару слов — и будет идеально.'; }
+    else { cls = 'warn'; title = '💪 Ещё разок — и получится! Прочитай текст спокойно и повтори.'; }
+
+    resultEl.className = 'result ' + cls;
+    resultEl.textContent = '';
+    const t = document.createElement('div');
+    t.className = 'res-title'; t.textContent = title;
+    resultEl.appendChild(t);
+    const s = document.createElement('div');
+    s.className = 'res-sub';
+    s.textContent = `Засчитано ${a.credited} из ${total} слов (${pct}%).` + (softList.length ? ' Короткие слова прощены.' : '')
+      + (missed.length ? ' Что не засчиталось — микрофон так и не распознал (загляни в «Слышу» внизу).' : '');
+    resultEl.appendChild(s);
+
+    const addRow = (label, items, chipCls) => {
+      if (!items.length) return;
+      const row = document.createElement('div');
+      row.className = 'res-row';
+      const lab = document.createElement('span');
+      lab.className = 'res-label'; lab.textContent = label + ': ';
+      row.appendChild(lab);
+      for (const [word, n] of countMap(items)) {
+        const c = document.createElement('span');
+        c.className = 'res-chip ' + chipCls;
+        c.textContent = n > 1 ? `${word} ×${n}` : word;
+        row.appendChild(c);
+      }
+      resultEl.appendChild(row);
+    };
+    addRow('Засчитал неточности (услышано → слово)', approx, 'approx');
+    addRow('Не расслышал короткие (прощаю)', softList, 'soft');
+    addRow('Не засчиталось', missed, 'miss');
+    addRow('Лишние слова', extras, 'extra');
+    resultEl.hidden = false;
+  }
+
+  function evaluateFinal() {
+    const a = analyze(wordsFromSpeech(finalText));
+    const res = a.res, softSet = a.softSet, heard = a.heard;
+    words.forEach((w, i) => {
+      w.el.classList.remove('ok', 'miss', 'live', 'approx', 'softmiss');
+      w.el.removeAttribute('title');
+      if (res.matchedT[i]) {
+        w.el.classList.add('ok');
+        if (res.infoT[i]) {
+          w.el.classList.add('approx');
+          w.el.title = approxTitle(res.infoT[i]);
+        }
+      } else if (softSet.has(i)) {
+        w.el.classList.add('softmiss');
+        w.el.title = 'Короткое слово не расслышал — прощаю в щадящем режиме';
+      } else {
+        w.el.classList.add('miss');
+      }
+    });
+    updateStats(a.credited, a.total, a.pct);
+
+    const missed = [], softList = [], approx = [], extras = [];
+    words.forEach((w, i) => {
+      if (!res.matchedT[i]) {
+        if (softSet.has(i)) softList.push(w.text);
+        else missed.push(w.text);
+      } else if (res.infoT[i] && !res.infoT[i].dup) {
+        const inf = res.infoT[i];
+        approx.push(inf.heard === inf.word ? inf.word + ' (слитно/раздельно)' : inf.heard + ' → ' + inf.word);
+      }
+    });
+    heard.forEach((h, j) => { if (!res.matchedH[j]) extras.push(h); });
+    return { a, missed, softList, approx, extras };
+  }
+
+  function showFinalResult() {
+    const r = evaluateFinal();
+    showResult(r.a, r.missed, r.softList, r.approx, r.extras);
+    if (r.missed.length === 0) setStatus('Готово! Всё засчитано 🎉', 'good');
+    else setStatus('Готово! Что не засчиталось — перечитай спокойно и попробуй ещё раз.', 'warn');
+  }
+
+  function finalize() {
+    if (state === 'finished') return;
+    if (interimText.trim()) {
+      const t = interimText.trim();
+      finalText = finalText ? finalText + ' ' + t : t;
+      interimText = '';
+    }
+    renderHeard();
+    setState('finished');
+    showFinalResult();
+  }
+
+  function finishListening() {
+    if (state !== 'listening') return;
+    setState('finishing');
+    wantListening = false;
+    finishPending = true;
+    setStatus('Заканчиваю и проверяю…', '');
+    try {
+      if (recog) recog.stop();
+      else { finishPending = false; finalize(); return; }
+    } catch (e) {
+      finishPending = false; finalize(); return;
+    }
+    setTimeout(() => { if (finishPending) { finishPending = false; finalize(); } }, 1500);
+  }
+
+  // ── Распознавание речи ──
+  function getRecog() {
+    if (recog) return recog;
+    recog = new SR();
+    recog.lang = 'ru-RU';
+    recog.continuous = true;
+    recog.interimResults = true;
+    recog.maxAlternatives = 1;
+
+    recog.onresult = (e) => {
+      if (state !== 'listening' && state !== 'finishing') return;
+      let inter = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (r.isFinal) {
+          const t = r[0].transcript.trim();
+          if (t) finalText = finalText ? finalText + ' ' + t : t;
+        } else {
+          inter += r[0].transcript;
+        }
+      }
+      interimText = inter;
+      renderHeard();
+      liveScore();
+    };
+
+    recog.onerror = (e) => {
+      const err = e.error;
+      if (err === 'no-speech' || err === 'aborted') return;
+      let msg = 'Ошибка распознавания: ' + err;
+      if (err === 'not-allowed' || err === 'service-not-allowed')
+        msg = '🚫 Нет доступа к микрофону. Нажми на значок микрофона в адресной строке браузера, разреши доступ и попробуй снова.';
+      else if (err === 'network')
+        msg = '📡 Сервис распознавания не отвечает. Проверь интернет (распознавание работает через него) и попробуй снова.';
+      else if (err === 'audio-capture')
+        msg = '🎙 Микрофон не найден. Проверь, что он подключён и не занят другим приложением.';
+      else if (err === 'language-not-supported')
+        msg = 'Русский язык распознавания не поддерживается этим браузером. Открой в Chrome или Edge.';
+      wantListening = false;
+      finishPending = false;
+      setState('idle');
+      setStatus(msg, 'err');
+      if (autoMic && speechSupported && words.length) {
+        if (err === 'not-allowed' || err === 'service-not-allowed') armGestureStart();
+        else if (err === 'network') scheduleAutoStart(3000);
+      }
+    };
+
+    recog.onend = () => {
+      if (finishPending) { finishPending = false; finalize(); return; }
+      if (wantListening && state === 'listening') {
+        setTimeout(() => {
+          if (!(wantListening && state === 'listening' && !finishPending)) return;
+          if (!startRecogSafe()) {
+            wantListening = false;
+            setState('idle');
+            setStatus('Микрофон отвалился. Нажми «Начать говорить» ещё раз.', 'err');
+          }
+        }, 180);
+      }
+    };
+    return recog;
+  }
+
+  function startRecogSafe() {
+    try { recog.start(); return true; }
+    catch (e) {
+      try { recog.abort(); } catch (_) {}
+      try { recog.start(); return true; } catch (e2) { return false; }
+    }
+  }
+
+  function startListening() {
+    if (!speechSupported) return;
+    if (!words.length) {
+      setStatus('Сначала вставь текст или выбери готовое правило 👆', 'err');
+      return;
+    }
+    if (speaking) stopSpeak();
+    clearAttemptUI();
+    wantListening = true;
+    finishPending = false;
+    setState('listening');
+    setStatus('Слушаю… читай текст вслух', 'listening');
+    getRecog();
+    if (!startRecogSafe()) {
+      wantListening = false;
+      setState('idle');
+      setStatus('Не получилось включить микрофон. Попробуй ещё раз или перезагрузи страницу.', 'err');
+    }
+  }
+
+  // ── События ──
+  micBtn.addEventListener('click', startListening);
+  finishBtn.addEventListener('click', finishListening);
+  resetBtn.addEventListener('click', () => {
+    if (state === 'listening' || state === 'finishing') return;
+    clearAttemptUI();
+    if (!words.length) {
+      setStatus('Вставь текст или выбери готовое правило 👆', '');
+    } else if (autoMic && speechSupported) {
+      setStatus('Сбросил. Сейчас снова включу микрофон…', '');
+      scheduleAutoStart(400);
+    } else {
+      setStatus('Сбросил. Нажми «Начать говорить» и читай текст вслух', '');
+    }
+  });
+
+  source.addEventListener('input', () => {
+    const busy = state === 'listening' || state === 'finishing';
+    if (busy) {
+      if (!autoMic) return;          // в ручном режиме текст заблокирован во время записи
+      stopListeningQuietly();        // в автомикрофоне правка текста перезапускает попытку
+    }
+    if (speaking) stopSpeak();
+    renderPrompter();
+    clearAttemptUI();
+    updatePresetActive();
+    if (!words.length) {
+      setStatus('Вставь текст или выбери готовое правило 👆', '');
+    } else if (autoMic && speechSupported) {
+      setStatus('Сейчас снова включу микрофон…', '');
+      scheduleAutoStart(AUTO_EDIT_MS);
+    } else {
+      setStatus('Нажми «Начать говорить» и читай текст вслух', '');
+    }
+  });
+
+  softChk.addEventListener('change', () => {
+    updateSoftUi();
+    if (state === 'listening' || state === 'finishing') { liveScore(); return; }
+    if (state === 'finished') { showFinalResult(); return; }
+    clearAttemptUI();
+    if (words.length && autoMic && speechSupported) {
+      setStatus('Сейчас снова включу микрофон…', '');
+      scheduleAutoStart(600);
+    } else {
+      setStatus(words.length ? 'Нажми «Начать говорить» и читай текст вслух' : 'Вставь текст или выбери готовое правило 👆', '');
+    }
+  });
+
+  document.querySelectorAll('.chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const busy = state === 'listening' || state === 'finishing';
+      if (busy) {
+        if (!autoMic) return;
+        stopListeningQuietly();
+      }
+      const key = btn.dataset.preset;
+      if (!PRESETS[key]) return;
+      source.value = PRESETS[key];
+      source.dispatchEvent(new Event('input', { bubbles: true }));
+      if (autoMic && speechSupported) scheduleAutoStart(350);
+    });
+  });
+
+  autoMicChk.addEventListener('change', () => setAutoMic(autoMicChk.checked));
+  themeBtn.addEventListener('click', () => applyTheme(theme === 'dark' ? 'light' : 'dark'));
+  subjectTabs.forEach((tab) => {
+    tab.addEventListener('click', () => setSubject(tab.dataset.subject));
+  });
+
+  // ── Озвучка примера (TTS) ──
+  const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+  let speakToken = 0;
+
+  function updateSpeakBtn() {
+    speakBtn.textContent = speaking ? '⏹ Остановить озвучку' : '🔊 Послушать пример';
+  }
+
+  function stopSpeak() {
+    speakToken++;
+    if (synth) synth.cancel();
+    speaking = false;
+    updateSpeakBtn();
+  }
+
+  function afterSpeakMaybeAuto() {
+    if (autoMic && speechSupported && words.length && state === 'idle') scheduleAutoStart(500);
+  }
+
+  function toggleSpeak() {
+    if (!synth) { setStatus('Озвучка не поддерживается этим браузером 😕', 'err'); return; }
+    if (speaking) { stopSpeak(); afterSpeakMaybeAuto(); return; }
+    if (state === 'listening' || state === 'finishing') return;
+    const text = source.value.trim();
+    if (!text) { setStatus('Сначала вставь текст или выбери правило 👆', 'err'); return; }
+    cancelAutoStart();
+    synth.cancel();
+    const token = ++speakToken;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ru-RU';
+    u.rate = 0.95;
+    const voices = synth.getVoices();
+    const ru = voices.find((v) => /^ru([-_]|$)/i.test(v.lang) && /google|microsoft|yandex|milena|alena/i.test(v.name))
+            || voices.find((v) => /^ru([-_]|$)/i.test(v.lang));
+    if (ru) u.voice = ru;
+    const onSpeakDone = () => {
+      if (token !== speakToken) return;   // старая озвучка уже остановлена/заменена
+      speaking = false;
+      updateSpeakBtn();
+      afterSpeakMaybeAuto();
+    };
+    u.onend = onSpeakDone;
+    u.onerror = onSpeakDone;
+    speaking = true;
+    updateSpeakBtn();
+    synth.speak(u);
+  }
+  speakBtn.addEventListener('click', toggleSpeak);
+  if (synth) {
+    synth.getVoices();
+    if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', () => synth.getVoices());
+  }
+
+  // ── Шуточная реклама ──
+  const ADS = [
+    '🚀 Илон Маск не одобряет этот тренажёр. Илон, тебе тут не рады (шутка, заходи).',
+    '🔥 Неполный квадрат 2.0 — теперь с неполной скидкой! Только сегодня: a² − ab + b².',
+    '🏛 Сарай + Орда = Золотая Орда. Два исторических термина по цене одного.',
+    '📢 Реклама исчезнет сама, если рассказать «Сумму кубов» без ошибок. Но ты можешь просто нажать «Убрать».'
+  ];
+  let adIndex = 0;
+  function showAd(i) { adIndex = (i + ADS.length) % ADS.length; adText.textContent = ADS[adIndex]; }
+  showAd(0);
+  adText.title = 'Нажми, чтобы сменить «рекламу»';
+  adText.addEventListener('click', () => showAd(adIndex + 1));
+  const adTimer = setInterval(() => { if (!adEl.hidden) showAd(adIndex + 1); }, 9000);
+  adClose.addEventListener('click', () => { adEl.hidden = true; clearInterval(adTimer); });
+
+  // ── Поддержка браузера и старт ──
+  if (!speechSupported) {
+    browserWarn.hidden = false;
+    browserWarn.textContent = '⚠️ Этот браузер не умеет распознавать речь. Открой файл в Chrome или Edge — там микрофон заработает. Озвучка примера и текст доступны и здесь.';
+  }
+
+  source.value = PRESETS.sumCubes;
+  applyTheme(theme);
+  renderPrompter();
+  clearAttemptUI();
+  updatePresetActive();
+  setSubject('algebra');
+  updateSoftUi();
+  updateAutoUi();
+  updateSpeakBtn();
+  if (words.length && autoMic && speechSupported) {
+    setStatus('Включаю микрофон…', '');
+    scheduleAutoStart(450);
+  } else {
+    setStatus(words.length ? 'Нажми «Начать говорить» и читай текст вслух' : 'Вставь текст или выбери готовое правило 👆', '');
+  }
+})();
+</script>
+</body>
+</html>
